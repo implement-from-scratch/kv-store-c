@@ -31,6 +31,8 @@ bool buffer_reserve(buffer_t *b, size_t n)
     if (need < b->len) {
         return false; /* overflow */
     }
+    /* Grow geometrically so that appending one byte at a time is still
+     * linear overall. */
     size_t cap = b->cap ? b->cap : 256;
     while (cap < need) {
         if (cap > (size_t)-1 / 2) {

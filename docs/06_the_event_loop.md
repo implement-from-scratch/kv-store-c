@@ -52,6 +52,7 @@ The server supports it without extra code, because `client_process` runs every c
 
 ```c
 size_t used = 0;
+bool progressed = false;
 while (!c->quit && c->out.len - c->out_pos < OUTPUT_HIGH_WATER) {
     resp_status_t status = resp_parse_command(c->in.data + used, c->in.len - used, cmd);
     if (status == RESP_INCOMPLETE) {
@@ -60,6 +61,7 @@ while (!c->quit && c->out.len - c->out_pos < OUTPUT_HIGH_WATER) {
     }
     ...
     used += cmd->consumed;
+    progressed = true;
     if (cmd->argc > 0 && !command_execute(store, cmd, &c->out)) {
         c->quit = true;
     }
@@ -77,7 +79,7 @@ The loop condition stops that:
 
 ```c
 #define OUTPUT_HIGH_WATER (1024 * 1024)
-
+...
 while (!c->quit && c->out.len - c->out_pos < OUTPUT_HIGH_WATER) {
 ```
 

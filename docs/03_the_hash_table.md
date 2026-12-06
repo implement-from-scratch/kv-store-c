@@ -99,7 +99,7 @@ Growing all at once does pause the server: with ten million keys, one `SET` reli
 entry_t **link = &t->buckets[bucket_of(t, hash)];
 while (*link) {
     entry_t *e = *link;
-    if (/* e matches */) {
+    if (e->hash == hash && e->key_len == key_len && memcmp(e->key, key, key_len) == 0) {
         *link = e->next;
         free_entry(e);
         t->count--;

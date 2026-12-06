@@ -44,6 +44,8 @@ Everything before it is intact, because appends never touch earlier bytes. And t
 
 ```c
 if (status == RESP_INCOMPLETE) {
+    /* A crash in the middle of an append leaves a partial command at
+     * the end. Everything before it is intact, so cut it off. */
     stats->truncated_bytes = data.len - pos;
     if (ftruncate(fd, (off_t)pos) != 0 || fsync(fd) != 0) {
         result = -1;
