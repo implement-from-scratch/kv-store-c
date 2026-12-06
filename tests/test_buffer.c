@@ -45,7 +45,9 @@ static void test_reserve(void)
     size_t cap = b.cap;
     CHECK(buffer_reserve(&b, 10)); /* already room: no change */
     CHECK(b.cap == cap);
+    CHECK(buffer_append(&b, "x", 1));
     CHECK(!buffer_reserve(&b, (size_t)-1)); /* len + n overflows */
+    CHECK(b.len == 1 && b.cap == cap);      /* and nothing changed */
     buffer_free(&b);
 }
 
