@@ -37,11 +37,13 @@ trap cleanup EXIT
 
 # start_server [options...]: starts the server on a free port with the
 # given options and waits until it is ready. Retries a few ports.
+RUNS=0
 start_server() {
     attempt=0
     while [ $attempt -lt 5 ]; do
         attempt=$((attempt + 1))
-        PORT=$(( (($$ + attempt * 7919 + $(date +%S) * 131) % 20000) + 20000 ))
+        RUNS=$((RUNS + 1))
+        PORT=$(( (($$ + RUNS * 7919) % 20000) + 20000 ))
         : > "$LOG"
         "$@" "$SERVER" -p "$PORT" -f "$AOF" $SERVER_OPTS > "$LOG" 2>&1 &
         SERVER_PID=$!
