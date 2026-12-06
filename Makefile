@@ -4,14 +4,14 @@
 # tests, one program each), tests/integration.sh (optional end-to-end test).
 # Every repo uses the same target names; see `make help`.
 
-TARGET := app
+TARGET := kv_server
 
 CC ?= gcc
 # CFLAGS and LDFLAGS are for the user (make CFLAGS="-O0 -g"). Required flags
 # live in ALL_CFLAGS so that overriding CFLAGS does not drop them.
 CFLAGS ?= -O2
 LDFLAGS ?=
-ALL_CFLAGS := -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -Iinclude \
+ALL_CFLAGS := -std=c11 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wall -Wextra -Werror -pedantic -Iinclude \
 	$(CFLAGS)
 ALL_LDFLAGS := $(LDFLAGS)
 LIBS :=
@@ -30,7 +30,7 @@ MAIN_OBJ := $(BUILD_DIR)/main.o
 HEADERS := $(wildcard include/*.h src/*.h)
 TEST_SRCS := $(wildcard tests/test_*.c)
 TEST_BINS := $(TEST_SRCS:tests/%.c=$(BUILD_DIR)/%)
-FORMAT_FILES := $(wildcard src/*.c src/*.h include/*.h tests/*.c)
+FORMAT_FILES := $(wildcard src/*.c src/*.h include/*.h tests/*.c tests/*.h)
 VALGRIND := valgrind --leak-check=full --errors-for-leak-kinds=definite --error-exitcode=1 -q
 
 .PHONY: all build test test-one integration-test check format format-check lint sanitize \
@@ -75,7 +75,7 @@ format-check:
 
 lint:
 	cppcheck --enable=warning,performance,portability --error-exitcode=1 --inline-suppr \
-		--suppress=missingIncludeSystem -D_POSIX_C_SOURCE=200809L -Iinclude src tests
+		--suppress=missingIncludeSystem -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Iinclude src tests
 
 sanitize:
 	$(MAKE) clean
