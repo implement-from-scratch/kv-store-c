@@ -57,7 +57,7 @@ test: $(TEST_BINS)
 	@set -e; for t in $(TEST_BINS); do echo "== $$t"; ./$$t; done
 	@echo "All unit tests passed."
 
-# Run one unit test: make test-one T=example
+# Run one unit test: make test-one T=resp
 test-one: $(BUILD_DIR)/test_$(T)
 	./$(BUILD_DIR)/test_$(T)
 
