@@ -51,7 +51,7 @@ typedef enum {
     RESP_OK,         /* one command parsed (argc may be 0 for an empty line) */
     RESP_ERROR       /* malformed; the connection should be closed */
 } resp_status_t;
-
+...
 resp_status_t resp_parse_command(const char *buf, size_t len, resp_command_t *cmd);
 ```
 
@@ -73,7 +73,8 @@ Parsed arguments are not copied. Each is a pointer and a length into the input b
 ```c
 eol = find_crlf(buf, pos + 1, len);
 if (eol == 0) {
-    return len - pos > 32 ? fail(cmd, "Protocol error: invalid bulk length") : RESP_INCOMPLETE;
+    return len - pos > 32 ? fail(cmd, "Protocol error: invalid bulk length")
+                          : RESP_INCOMPLETE;
 }
 long long blen = 0;
 if (!parse_number(buf, pos + 1, eol, &blen) || blen < 0 || blen > RESP_MAX_BULK) {
@@ -83,6 +84,8 @@ size_t data = eol + 2;
 if (data > len || len - data < (size_t)blen + 2) {
     return RESP_INCOMPLETE;
 }
+/* The length says where the bytes end; the CRLF after them must be
+ * there, but nothing inside them is interpreted. */
 if (buf[data + (size_t)blen] != '\r' || buf[data + (size_t)blen + 1] != '\n') {
     return fail(cmd, "Protocol error: bad bulk string terminator");
 }

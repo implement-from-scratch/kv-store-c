@@ -38,6 +38,8 @@ int aof_rewrite(aof_t *aof, const table_t *table)
     }
     close(state.fd);
 
+    /* rename() replaces the old file atomically: anyone opening the path
+     * sees either the old log or the new one. */
     if (rename(tmp, aof->path) != 0) {
         unlink(tmp);
         return -1;

@@ -21,6 +21,8 @@ bool aof_append(aof_t *aof, size_t argc, const resp_arg_t *argv)
 {
     buffer_t line;
     buffer_init(&line);
+    /* One write() per command, with O_APPEND, so a command is never split
+     * across two writes unless the disk fills up mid-write. */
     bool ok = resp_command(&line, argc, argv) && write_all(aof->fd, line.data, line.len);
     buffer_free(&line);
     ...
