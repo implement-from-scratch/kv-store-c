@@ -35,3 +35,7 @@ compile_commands.json
 # Coverage
 *.info
 lcov.info
+
+# Server binary and data
+/kv_server
+*.aof
