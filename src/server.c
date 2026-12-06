@@ -23,10 +23,10 @@
 
 typedef struct {
     int fd;
-    buffer_t in;
-    buffer_t out;
-    size_t out_pos;
-    bool quit; /* close once the output is sent (QUIT or protocol error) */
+    buffer_t in;    /* bytes read, not yet run as commands */
+    buffer_t out;   /* replies not yet sent */
+    size_t out_pos; /* how much of out has been sent */
+    bool quit;      /* close once the output is sent (QUIT or protocol error) */
     bool peer_closed;
 } client_t;
 
